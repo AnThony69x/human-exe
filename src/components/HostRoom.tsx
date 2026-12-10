@@ -1,7 +1,7 @@
 "use client";
 import { Sparkles } from "lucide-react";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { QRCodeSVG } from "qrcode.react";
 import { Badge, Button, Card } from "@/components/ui";
@@ -24,12 +24,11 @@ export function HostRoom() {
   const [busy, setBusy] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
 
-  const advanceRef = useRef<() => void>(() => {});
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
       const t = e.target as HTMLElement | null;
       if (t?.closest("input, textarea, select, button, a, [contenteditable]") || e.metaKey || e.ctrlKey || e.altKey) return;
-      if (e.key === " " || e.key === "ArrowRight") { e.preventDefault(); advanceRef.current(); }
+      if (e.key === " " || e.key === "ArrowRight") { e.preventDefault(); document.querySelector<HTMLButtonElement>("[data-advance]:not(:disabled)")?.click(); }
       else if (e.key.toLowerCase() === "f") {
         if (document.fullscreenElement) void document.exitFullscreen();
         else void document.documentElement.requestFullscreen();
@@ -67,12 +66,11 @@ export function HostRoom() {
     setBusy(false);
   }
 
-  advanceRef.current = () => { if (!busy) void advance(); };
   const joinUrl = `${location.origin}/r/${code}`;
   const stats = changeStats(responses);
   const action = nextStatus && (
     <div className="flex flex-col items-end gap-2">
-      <Button size="lg" onClick={advance} disabled={busy}>{NEXT_LABEL[room.status]}</Button>
+      <Button data-advance size="lg" onClick={advance} disabled={busy}>{NEXT_LABEL[room.status]}</Button>
       {actionError && <p role="alert" className="text-danger">{actionError}</p>}
     </div>
   );
@@ -135,7 +133,7 @@ export function HostRoom() {
       {room.status === "reveal" && (
         <RevealScreen experiment={experiment} avg={avgGuess(predictions)}>
           <div className="flex flex-col items-center gap-2">
-            <Button size="lg" onClick={advance} disabled={busy}>Votar de nuevo</Button>
+            <Button data-advance size="lg" onClick={advance} disabled={busy}>Votar de nuevo</Button>
             {actionError && <p role="alert" className="text-danger">{actionError}</p>}
           </div>
         </RevealScreen>
