@@ -50,3 +50,5 @@ Thumbs.db
 # ── Herramientas de agentes (configuración local) ─────────
 .claude/settings.local.json
 .challenge/
+.vercel
+.env*
