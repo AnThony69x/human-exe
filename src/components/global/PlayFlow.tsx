@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowRight, ExternalLink, Loader2, Target } from "lucide-react";
+import { ArrowRight, ExternalLink, Heart, Loader2, Target } from "lucide-react";
 import { Button, Card, Logo, Mascot, Slider } from "@/components/ui";
 import { WaitingGame } from "@/components/WaitingGame";
 import { useCountUp } from "@/hooks/useCountUp";
@@ -76,22 +76,34 @@ export function PlayFlow() {
     );
   } else {
     const changed = mine.second_option !== mine.first_option;
+    const done = votes.filter((v) => v.second_option != null);
+    const same = done.filter((v) => (v.second_option !== v.first_option) === changed).length;
+    const pctSame = done.length ? Math.round((same / done.length) * 100) : 0;
     body = (
       <>
         <Mascot mood="happy" size="lg" />
-        <Card glow={changed ? "violet" : "cyan"} role="status" className="animate-pop w-full">
-          <h1 className="text-2xl font-bold md:text-3xl">{changed ? "Cambiaste de opinión" : "Mantuviste tu respuesta"}</h1>
-          <p className="mt-2 text-muted">
-            {experiment.options[mine.first_option]}{changed && <> <ArrowRight className="inline size-5 text-amber align-[-0.2em]" aria-label="a" /> <b className="text-fg">{experiment.options[mine.second_option]}</b></>}
-          </p>
+        <Card glow={changed ? "violet" : "cyan"} role="status" className="animate-pop w-full space-y-4 text-center">
+          <p className="text-sm font-semibold tracking-wide text-muted uppercase">Tu resultado</p>
+          <h1 className="text-3xl font-extrabold md:text-4xl">{changed ? "Cambiaste de opinión" : "Mantuviste tu respuesta"}</h1>
+          <div className="flex flex-col items-center gap-2 sm:flex-row sm:justify-center">
+            <span className="rounded-full bg-surface-2 px-4 py-2 text-sm font-semibold text-muted">{experiment.options[mine.first_option]}</span>
+            {changed && <><ArrowRight className="size-5 rotate-90 text-amber sm:rotate-0" aria-label="cambiaste a" /><span className="rounded-full bg-primary px-4 py-2 text-sm font-bold text-on-primary">{experiment.options[mine.second_option]}</span></>}
+          </div>
+          {mine.reason && <blockquote className="border-l-4 border-violet pl-4 text-left text-lg text-fg italic">“{mine.reason}”</blockquote>}
+          <p className="text-muted"><b className="text-2xl font-extrabold text-violet tabular-nums">{pctSame}%</b> de {done.length} {done.length === 1 ? "persona" : "personas"} en el mundo {changed ? "también cambió" : "también mantuvo su respuesta"}.</p>
         </Card>
-        <Link href="/global" className="inline-flex min-h-14 items-center justify-center gap-3 rounded-(--radius-control) bg-primary px-7 text-lg font-bold text-on-primary">Ver resultados globales <ArrowRight className="size-5" aria-hidden /></Link>
-        <Card glow="violet" className="w-full p-4">
-          <p className="font-bold">¿Te gustó? Vota por HUMAN.exe en Builder Day</p>
-          <a href="https://supabase.com/builderday/city/manta/p/human-exe" target="_blank" rel="noopener" className="mt-2 inline-flex min-h-11 items-center gap-2 font-bold text-amber underline">Ir a votar <ExternalLink className="size-4" aria-hidden /></a>
+        <div className="grid w-full gap-3 sm:grid-cols-2">
+          <a href="https://supabase.com/builderday/city/manta/p/human-exe" target="_blank" rel="noopener" className="inline-flex min-h-14 items-center justify-center gap-2 rounded-(--radius-control) bg-primary px-6 text-lg font-bold text-on-primary shadow-lg transition hover:bg-primary-hover active:scale-95">
+            <Heart className="size-5" aria-hidden /> Vota por HUMAN.exe <ExternalLink className="size-4" aria-hidden />
+          </a>
+          <Link href="/global" className="inline-flex min-h-14 items-center justify-center gap-2 rounded-(--radius-control) border-2 border-line bg-surface px-6 text-lg font-bold text-fg transition hover:border-primary active:scale-95">
+            Resultados del mundo <ArrowRight className="size-5" aria-hidden />
+          </Link>
+        </div>
+        <Card className="w-full space-y-2">
+          <p className="text-sm font-semibold tracking-wide text-muted uppercase">Mientras tanto</p>
+          <WaitingGame />
         </Card>
-        <p className="text-sm text-muted">Mientras tanto</p>
-        <WaitingGame />
       </>
     );
   }
