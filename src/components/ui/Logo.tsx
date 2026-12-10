@@ -6,7 +6,7 @@ export function Logo({ size = "md", glitch = true, className = "" }: { size?: "s
       className={`inline-flex items-baseline font-sans font-extrabold tracking-tight ${s} ${glitch ? "animate-glitch" : ""} ${className}`}
     >
       <span aria-hidden>human</span>
-      <span aria-hidden className="ml-[0.08em] rounded-[0.35em] bg-coral px-[0.22em] text-bg">.exe</span>
+      <span aria-hidden className="ml-[0.08em] rounded-[0.35em] bg-coral px-[0.22em] text-on-primary">.exe</span>
       <span aria-hidden className="ml-[0.12em] inline-block size-[0.28em] rounded-full bg-amber motion-safe:animate-pulse" />
     </span>
   );

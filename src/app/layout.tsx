@@ -11,7 +11,7 @@ export const metadata: Metadata = {
     "Experimento social en vivo: el público vota desde el móvil, ve la información nueva y descubre cuánta gente cambia de opinión.",
 };
 
-export const viewport: Viewport = { themeColor: "#15102E", colorScheme: "dark" };
+export const viewport: Viewport = { themeColor: "#FFF8F1", colorScheme: "light" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (

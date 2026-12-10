@@ -85,10 +85,10 @@ export function PlayFlow() {
             {experiment.options[mine.first_option]}{changed && <> <ArrowRight className="inline size-5 text-amber align-[-0.2em]" aria-label="a" /> <b className="text-fg">{experiment.options[mine.second_option]}</b></>}
           </p>
         </Card>
-        <Link href="/global" className="inline-flex min-h-14 items-center justify-center gap-3 rounded-(--radius-control) bg-primary px-7 text-lg font-bold text-bg">Ver resultados globales <ArrowRight className="size-5" aria-hidden /></Link>
+        <Link href="/global" className="inline-flex min-h-14 items-center justify-center gap-3 rounded-(--radius-control) bg-primary px-7 text-lg font-bold text-on-primary">Ver resultados globales <ArrowRight className="size-5" aria-hidden /></Link>
         <Card glow="violet" className="w-full p-4">
           <p className="font-bold">¿Te gustó? Vota por HUMAN.exe en Builder Day</p>
-          <a href="https://supabase.com/builderday" target="_blank" rel="noopener" className="mt-2 inline-flex min-h-11 items-center gap-2 font-bold text-amber underline">Ir a votar <ExternalLink className="size-4" aria-hidden /></a>
+          <a href="https://supabase.com/builderday/city/manta/p/human-exe" target="_blank" rel="noopener" className="mt-2 inline-flex min-h-11 items-center gap-2 font-bold text-amber underline">Ir a votar <ExternalLink className="size-4" aria-hidden /></a>
         </Card>
         <p className="text-sm text-muted">Mientras tanto</p>
         <WaitingGame />

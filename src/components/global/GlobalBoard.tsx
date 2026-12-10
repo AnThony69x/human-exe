@@ -174,7 +174,7 @@ export function GlobalBoard() {
 
       <section
         aria-label="Cambios de opinión"
-        className="grid gap-8 md:grid-cols-2 md:items-center"
+        className="grid gap-8 overflow-hidden"
       >
         <CountBigStat percent={pct} text="cambió de opinión" />
         <div className="space-y-6">
@@ -230,7 +230,7 @@ export function GlobalBoard() {
       </section>
 
       {url && (
-        <aside className="bg-fg text-bg fixed right-3 bottom-3 rounded-(--radius-card) p-2 text-center text-xs font-bold md:right-6 md:bottom-6 md:p-3">
+        <aside className="bg-white text-fg border border-line shadow-lg fixed right-3 bottom-3 rounded-(--radius-card) p-2 text-center text-xs font-bold md:right-6 md:bottom-6 md:p-3">
           <QRCodeSVG
             value={url}
             size={96}

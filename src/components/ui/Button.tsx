@@ -9,7 +9,7 @@ export type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
 
 const variants = {
   primary:
-    "bg-primary text-bg shadow-[0_10px_30px_-10px_var(--color-primary)] hover:bg-primary-hover hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.97]",
+    "bg-primary text-on-primary shadow-[0_10px_26px_-12px_var(--color-primary)] hover:bg-primary-hover hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.97]",
   ghost: "border-2 border-line text-fg hover:bg-surface-2 hover:border-violet hover:-translate-y-0.5 active:scale-[0.97]",
   option:
     "w-full justify-start border-2 border-line bg-surface text-left shadow-(--shadow-soft) hover:border-amber hover:bg-surface-2 hover:-translate-y-0.5 active:scale-[0.97]",
