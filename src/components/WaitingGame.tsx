@@ -1,68 +1,119 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { Zap } from "lucide-react";
+import { useState } from "react";
+import { ArrowRight, Brain, Eye, Flame, Trophy } from "lucide-react";
+import { Button, Card, Slider } from "@/components/ui";
+import { HUMAN_FACTS, type HumanFact } from "@/components/humanFacts";
 
-type Phase = "idle" | "wait" | "go" | "early" | "done";
-const KEY = "humanexe.reflex.best";
+const KEY = "humanexe.guess.best";
 
-function loadBest(): number | null {
+function loadBest(): number {
   try {
-    const v = typeof window === "undefined" ? null : Number(localStorage.getItem(KEY));
-    return v && v > 0 ? v : null;
+    return Number(localStorage.getItem(KEY)) || 0;
   } catch {
-    return null;
+    return 0;
   }
 }
 
-/** Test de reflejos local (sin BD) para entretener la espera. */
+function shuffled(): HumanFact[] {
+  const a = [...HUMAN_FACTS];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function verdict(diff: number) {
+  if (diff <= 5) return { text: "¡Lees mentes!", tone: "text-mint" };
+  if (diff <= 15) return { text: "Muy cerca", tone: "text-amber" };
+  return { text: "Los humanos te sorprendieron", tone: "text-primary" };
+}
+
+/** Juego local "Adivina al humano" (sin BD) para entretener la espera. */
 export function WaitingGame() {
-  const [phase, setPhase] = useState<Phase>("idle");
-  const [ms, setMs] = useState(0);
-  const [best, setBest] = useState<number | null>(loadBest);
-  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const t0 = useRef(0);
+  // Orden vacío hasta pulsar "Jugar": evita desajuste de hidratación con el azar.
+  const [order, setOrder] = useState<HumanFact[]>([]);
+  const [i, setI] = useState(0);
+  const [guess, setGuess] = useState(50);
+  const [revealed, setRevealed] = useState(false);
+  const [total, setTotal] = useState(0);
+  const [streak, setStreak] = useState(0);
+  const [best, setBest] = useState(0);
 
-  useEffect(() => () => clearTimeout(timer.current), []);
+  function start() {
+    setOrder(shuffled());
+    setBest(loadBest());
+  }
 
-  function tap() {
-    if (phase === "wait") {
-      clearTimeout(timer.current);
-      setPhase("early");
-    } else if (phase === "go") {
-      const t = Math.round(performance.now() - t0.current);
-      setMs(t);
-      setPhase("done");
-      if (best === null || t < best) {
-        setBest(t);
-        try { localStorage.setItem(KEY, String(t)); } catch { /* sin almacenamiento */ }
-      }
-    } else {
-      setPhase("wait");
-      timer.current = setTimeout(() => { t0.current = performance.now(); setPhase("go"); }, 1500 + Math.random() * 2500);
+  if (order.length === 0) {
+    return (
+      <section aria-label="Adivina al humano" className="flex flex-col items-center gap-3 text-center">
+        <h2 className="flex items-center gap-2 font-mono text-muted"><Brain className="size-4" aria-hidden /> Adivina al humano</h2>
+        <p className="text-sm text-muted">Experimentos reales. ¿Cuánto conoces a la gente?</p>
+        <Button onClick={start}>Jugar</Button>
+      </section>
+    );
+  }
+
+  const fact = order[i];
+  const diff = Math.abs(guess - fact.answer);
+  const points = Math.max(0, 100 - diff);
+  const v = verdict(diff);
+
+  function reveal() {
+    const hit = diff <= 15;
+    const t = total + points;
+    setTotal(t);
+    setStreak(hit ? streak + 1 : 0);
+    setRevealed(true);
+    if (t > best) {
+      setBest(t);
+      try { localStorage.setItem(KEY, String(t)); } catch { /* sin almacenamiento */ }
     }
   }
 
-  const label = { idle: "Toca para empezar", wait: "Espera…", go: "¡Ahora!", early: "¡Demasiado pronto!", done: `${ms} ms` }[phase];
-  const tone = { idle: "bg-surface-2 text-fg", wait: "bg-amber text-bg", go: "bg-mint text-bg", early: "bg-primary text-bg", done: "bg-surface-2 text-mint" }[phase];
+  function next() {
+    if (i + 1 >= order.length) {
+      setOrder(shuffled());
+      setI(0);
+    } else {
+      setI(i + 1);
+    }
+    setGuess(50);
+    setRevealed(false);
+  }
 
   return (
-    <section aria-label="Test de reflejos" className="flex flex-col items-center gap-3 text-center">
-      <h2 className="flex items-center gap-2 font-mono text-muted"><Zap className="size-4" aria-hidden /> Test de reflejos</h2>
-      <p className="text-sm text-muted">Toca cuando se ponga verde.</p>
-      <button
-        type="button"
-        onClick={tap}
-        className={`flex size-52 touch-manipulation items-center justify-center rounded-full border border-line p-4 text-2xl font-bold select-none transition-colors ${tone}`}
-      >
-        {label}
-      </button>
-      <p aria-live="polite" className="min-h-6 font-mono text-sm text-muted">
-        {phase === "done" && `Tu tiempo: ${ms} ms. `}
-        {phase === "early" && "Toca de nuevo para reintentar. "}
-        {phase === "done" && "Toca para repetir. "}
-        {best !== null && `Mejor marca: ${best} ms`}
-      </p>
+    <section aria-label="Adivina al humano" className="flex w-full max-w-xl flex-col gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-sm text-muted">
+        <h2 className="flex items-center gap-2"><Brain className="size-4" aria-hidden /> Adivina al humano</h2>
+        <p className="flex items-center gap-4" aria-live="polite">
+          <span>{total} pts</span>
+          <span className="flex items-center gap-1 text-amber"><Flame className="size-4" aria-hidden /> Racha {streak}</span>
+          <span className="flex items-center gap-1 text-violet"><Trophy className="size-4" aria-hidden /> Mejor {best}</span>
+        </p>
+      </div>
+
+      <Card glow="violet" className="flex flex-col gap-4 p-4 md:p-6">
+        <p className="flex items-center gap-2 font-mono text-xs text-cyan">
+          <Eye className="size-4" aria-hidden /> {fact.topic} · {fact.source}
+        </p>
+        <p className="text-lg font-bold md:text-xl">{fact.question}</p>
+        <Slider label="Tu apuesta" value={guess} onChange={setGuess} disabled={revealed} />
+
+        {revealed ? (
+          <div role="status" className="animate-pop flex flex-col gap-2 text-center">
+            <p className="animate-count text-5xl font-extrabold tabular-nums text-mint">{fact.answer}%</p>
+            <p className={`text-xl font-bold ${v.tone}`}>{v.text}</p>
+            <p className="font-mono text-sm text-muted">Diferencia: {diff} · +{points} puntos</p>
+            <p className="text-sm text-muted">{fact.context}</p>
+            <Button onClick={next} className="mt-2 self-center">Siguiente <ArrowRight className="size-5" aria-hidden /></Button>
+          </div>
+        ) : (
+          <Button onClick={reveal} className="self-center">Revelar</Button>
+        )}
+      </Card>
     </section>
   );
 }
