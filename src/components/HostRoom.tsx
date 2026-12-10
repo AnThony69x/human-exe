@@ -1,4 +1,5 @@
 "use client";
+import { Sparkles } from "lucide-react";
 
 import { useEffect, useRef, useState } from "react";
 import { useParams } from "next/navigation";
@@ -118,7 +119,7 @@ export function HostRoom() {
                 <>
                   <RoundBars options={experiment.options} responses={responses} round={1} color="cyan" />
                   {room.status === "round1" && experiment.predict_question && (
-                    <Badge tone="live" aria-live="polite">🔮 {predictions.length} {predictions.length === 1 ? "predicción" : "predicciones"}</Badge>
+                    <Badge tone="live" aria-live="polite"><Sparkles className="inline size-[1em] align-[-0.125em]" aria-hidden /> {predictions.length} {predictions.length === 1 ? "predicción" : "predicciones"}</Badge>
                   )}
                 </>
               )}

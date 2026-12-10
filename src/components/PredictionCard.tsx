@@ -1,4 +1,5 @@
 "use client";
+import { CircleCheck } from "lucide-react";
 
 import { useState } from "react";
 import { Button, Card, Slider } from "@/components/ui";
@@ -14,8 +15,8 @@ export function PredictionCard({ roomId, question, sent, onSent }: {
   if (sent !== null)
     return (
       <Card glow="cyan" role="status" className="animate-pop">
-        <p className="text-xl font-semibold">Predicción enviada ✓</p>
-        <p className="mt-1 text-muted">Dijiste {sent}%. Aguanta, pronto sabremos quién tenía razón 👀</p>
+        <p className="text-xl font-semibold"><CircleCheck className="inline text-mint size-[1em] align-[-0.125em]" aria-hidden /> Predicción enviada</p>
+        <p className="mt-1 text-muted">Dijiste {sent}%. Aguanta, pronto sabremos quién tenía razón</p>
       </Card>
     );
 

@@ -1,4 +1,5 @@
 "use client";
+import { Banknote, CircleCheck, CircleDot, HeartHandshake, Hourglass, PartyPopper, Repeat2, ShieldCheck, Wallet } from "lucide-react";
 
 import { useEffect, useRef, useState } from "react";
 import { useParams } from "next/navigation";
@@ -10,7 +11,12 @@ import { RevealScreen } from "@/components/RevealScreen";
 import { avgGuess, changeStats, useRoomLive } from "@/hooks/useRoomLive";
 import { createClient } from "@/lib/supabase/client";
 
-const EMOJI = ["🟠", "🟣", "🟢", "🔵", "🟡", "⚪"];
+const OPTION_ICONS = [HeartHandshake, Banknote, Wallet, CircleDot, CircleDot, CircleDot];
+const OPTION_COLORS = ["text-mint", "text-amber", "text-primary", "text-cyan", "text-violet", "text-muted"];
+function OptionIcon({ i }: { i: number }) {
+  const Icon = OPTION_ICONS[i] ?? CircleDot;
+  return <Icon className={`inline size-[1.1em] align-[-0.15em] ${OPTION_COLORS[i] ?? "text-muted"}`} aria-hidden />;
+}
 
 export function ParticipantRoom() {
   const raw = useParams<{ code: string }>().code;
@@ -73,7 +79,7 @@ export function ParticipantRoom() {
       <>
         {a && b ? (
           <Card glow={a.option !== b.option ? "violet" : "cyan"}>
-            <p className="text-2xl font-semibold">{a.option !== b.option ? "Cambiaste de opinión 🔄" : "Mantuviste tu decisión 💪"}</p>
+            <p className="text-2xl font-semibold">{a.option !== b.option ? <><Repeat2 className="inline size-[1em] align-[-0.125em]" aria-hidden /> Cambiaste de opinión</> : <><ShieldCheck className="inline size-[1em] align-[-0.125em]" aria-hidden /> Mantuviste tu decisión</>}</p>
           </Card>
         ) : <Card><p className="text-muted">No votaste en ambas rondas.</p></Card>}
         <CountBigStat percent={g.percent} text="cambió de opinión" />
@@ -87,7 +93,7 @@ export function ParticipantRoom() {
     return shell(
       <div className="flex flex-1 flex-col items-center justify-center gap-4 text-center">
         <Badge tone="live">Conectado</Badge>
-        <p className="text-2xl font-semibold">Esperando al host… ☕</p>
+        <p className="text-2xl font-semibold"><Hourglass className="inline size-[1em] align-[-0.125em]" aria-hidden /> Esperando al host…</p>
         <p className="text-muted">Ya estás dentro. En cuanto empiece, verás la pregunta aquí.</p>
       </div>,
     );
@@ -99,20 +105,20 @@ export function ParticipantRoom() {
       <h1 className="text-2xl leading-snug font-semibold text-balance">{experiment.question}</h1>
       {done ? (
         <Card glow="cyan" role="status" className="animate-pop">
-          <p className="text-xl font-semibold">¡Voto registrado! ✓</p>
-          <p className="mt-1 text-muted">{EMOJI[done.option]} {experiment.options[done.option]}</p>
+          <p className="text-xl font-semibold"><CircleCheck className="inline text-mint size-[1em] align-[-0.125em]" aria-hidden /> ¡Voto registrado!</p>
+          <p className="mt-1 text-muted"><OptionIcon i={done.option} /> {experiment.options[done.option]}</p>
         </Card>
       ) : (
         <div className="flex flex-col gap-3">
           {experiment.options.map((o, i) => (
-            <Button key={i} variant="option" size="lg" disabled={sending !== null} onClick={() => void vote(i)} className="py-3"><span aria-hidden>{EMOJI[i]}</span> {o}</Button>
+            <Button key={i} variant="option" size="lg" disabled={sending !== null} onClick={() => void vote(i)} className="py-3"><OptionIcon i={i} /> {o}</Button>
           ))}
         </div>
       )}
       {done && round === 1 && experiment.predict_question && (
         <PredictionCard roomId={room.id} question={experiment.predict_question} sent={myGuess} onSent={reload} />
       )}
-      {done && round === 2 && <p className="text-center text-muted">Listo, ¡gracias por jugar! Mira la pantalla grande 🎉</p>}
+      {done && round === 2 && <p className="text-center text-muted">Listo, ¡gracias por jugar! Mira la pantalla grande <PartyPopper className="inline size-[1em] align-[-0.125em]" aria-hidden /></p>}
       {voteError && <p role="alert" className="text-danger">{voteError}</p>}
     </>,
   );

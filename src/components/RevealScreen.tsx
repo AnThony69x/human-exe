@@ -1,4 +1,5 @@
 "use client";
+import { Target } from "lucide-react";
 
 import type { ReactNode } from "react";
 import type { Experiment } from "@/hooks/useRoomLive";
@@ -36,7 +37,7 @@ export function RevealScreen({ experiment, avg, mine, children }: Props) {
             </div>
           </div>
           <p className="text-xl font-bold md:text-4xl">
-            {diff <= 5 ? "¡Acertaron! 🎯" : `Nos equivocamos por ${diff} puntos`}
+            {diff <= 5 ? <><Target className="inline size-[1em] align-[-0.125em]" aria-hidden /> ¡Acertaron!</> : `Nos equivocamos por ${diff} puntos`}
           </p>
           {mine != null && <p className="text-muted md:text-xl">Tu predicción: <b className="text-fg">{mine}%</b> · Realidad: <b className="text-fg">{real}%</b></p>}
         </div>
