@@ -48,6 +48,47 @@ export type Database = {
         };
         Relationships: [];
       };
+      global_votes: {
+        Row: {
+          created_at: string;
+          experiment_id: string;
+          first_option: number;
+          guess: number | null;
+          reason: string | null;
+          second_option: number | null;
+          updated_at: string;
+          user_id: string;
+        };
+        Insert: {
+          created_at?: string;
+          experiment_id: string;
+          first_option: number;
+          guess?: number | null;
+          reason?: string | null;
+          second_option?: number | null;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Update: {
+          created_at?: string;
+          experiment_id?: string;
+          first_option?: number;
+          guess?: number | null;
+          reason?: string | null;
+          second_option?: number | null;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "global_votes_experiment_id_fkey";
+            columns: ["experiment_id"];
+            isOneToOne: false;
+            referencedRelation: "experiments";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       participants: {
         Row: {
           created_at: string;

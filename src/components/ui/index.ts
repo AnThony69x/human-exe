@@ -5,3 +5,4 @@ export * from "./ResultBar";
 export * from "./BigStat";
 export * from "./Badge";
 export * from "./Slider";
+export * from "./Mascot";

@@ -17,3 +17,4 @@ Movimiento: `animate-reveal`, `animate-glitch` (ahora meneo amable del logo), `a
 
 ## Estados
 Vacío: texto de acción ("Esperando a que se una el público"). Cargando: `animate-pulse` sobre `bg-surface-2`. Error: texto `text-danger` + acción de reintento. Foco: anillo cian 2px.
+- **Mascota Hume** (`<Mascot mood size />`, ui/Mascot.tsx): cabeza coral, pantalla-cara, antena ámbar; moods idle/thinking/surprised/happy/wave por CSS (`.hume`), estática con reduced-motion.
