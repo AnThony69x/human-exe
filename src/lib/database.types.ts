@@ -17,27 +17,33 @@ export type Database = {
           created_at: string;
           id: string;
           options: string[];
+          predict_question: string | null;
           question: string;
           reveal_body: string;
           reveal_title: string;
+          reveal_value: number | null;
           slug: string;
         };
         Insert: {
           created_at?: string;
           id?: string;
           options: string[];
+          predict_question?: string | null;
           question: string;
           reveal_body: string;
           reveal_title: string;
+          reveal_value?: number | null;
           slug: string;
         };
         Update: {
           created_at?: string;
           id?: string;
           options?: string[];
+          predict_question?: string | null;
           question?: string;
           reveal_body?: string;
           reveal_title?: string;
+          reveal_value?: number | null;
           slug?: string;
         };
         Relationships: [];
@@ -64,6 +70,38 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "participants_room_id_fkey";
+            columns: ["room_id"];
+            isOneToOne: false;
+            referencedRelation: "rooms";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      predictions: {
+        Row: {
+          created_at: string;
+          guess: number;
+          id: string;
+          room_id: string;
+          user_id: string;
+        };
+        Insert: {
+          created_at?: string;
+          guess: number;
+          id?: string;
+          room_id: string;
+          user_id?: string;
+        };
+        Update: {
+          created_at?: string;
+          guess?: number;
+          id?: string;
+          room_id?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "predictions_room_id_fkey";
             columns: ["room_id"];
             isOneToOne: false;
             referencedRelation: "rooms";
