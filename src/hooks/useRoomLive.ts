@@ -67,7 +67,7 @@ export function useRoomLive(code: string): RoomLive {
     const sb = createClient();
     const on = () => void reload();
     const ch = sb
-      .channel(`room-${channelRoomId}`)
+      .channel(`room-${channelRoomId}-${Math.random().toString(36).slice(2)}`)
       .on("postgres_changes", { event: "*", schema: "public", table: "rooms", filter: `id=eq.${channelRoomId}` }, on)
       .on("postgres_changes", { event: "*", schema: "public", table: "participants", filter: `room_id=eq.${channelRoomId}` }, on)
       .on("postgres_changes", { event: "*", schema: "public", table: "responses", filter: `room_id=eq.${channelRoomId}` }, on)

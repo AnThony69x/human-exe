@@ -9,12 +9,22 @@ export function createClient() {
 }
 
 /** Devuelve el usuario actual; si no hay sesión, entra como anónimo. */
-export async function ensureAnonSession() {
+let pending: ReturnType<typeof anonSession> | null = null;
+/** Comparte una sola promesa para evitar signInAnonymously concurrentes (StrictMode, sondeo, Realtime). */
+export function ensureAnonSession() {
+  pending ??= anonSession().finally(() => {
+    pending = null;
+  });
+  return pending;
+}
+
+async function anonSession() {
   const supabase = createClient();
+  // getSession es local (sin red): se llama cada 2.5 s por cliente; RLS valida en servidor.
   const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (user) return user;
+    data: { session },
+  } = await supabase.auth.getSession();
+  if (session?.user) return session.user;
   const { data, error } = await supabase.auth.signInAnonymously();
   if (error || !data.user)
     throw error ?? new Error("No se pudo iniciar sesión anónima");
