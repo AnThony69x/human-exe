@@ -88,15 +88,6 @@ export function PlayFlow() {
           <p className="text-lg font-semibold">cambió de opinión</p>
           <p className="text-sm text-muted">{done.length} {done.length === 1 ? "persona" : "personas"} · tú {changed ? "cambiaste" : "mantuviste"} ({pctSame}% coincide contigo)</p>
         </Card>
-        <section aria-label="Reflexiones" className="w-full space-y-3">
-          <h2 className="text-lg font-bold">Lo que dice la gente</h2>
-          {done.filter((v) => v.reason).slice(0, 8).map((v) => (
-            <Card key={v.user_id} className="space-y-2 p-4 text-left">
-              <p className="text-fg">“{v.reason}”</p>
-              <p className="text-xs font-semibold text-muted">{v.second_option !== v.first_option ? `Cambió: ${experiment.options[v.first_option]} → ${experiment.options[v.second_option!]}` : `Mantuvo: ${experiment.options[v.first_option]}`}</p>
-            </Card>
-          ))}
-        </section>
         <div className="grid w-full gap-3 sm:grid-cols-2">
           <a href="https://supabase.com/builderday/city/manta/p/human-exe" target="_blank" rel="noopener" className="inline-flex min-h-14 items-center justify-center gap-2 rounded-(--radius-control) bg-primary px-6 text-lg font-bold text-on-primary shadow-lg transition hover:bg-primary-hover active:scale-95">
             <Heart className="size-5" aria-hidden /> Vota por HUMAN.exe <ExternalLink className="size-4" aria-hidden />
