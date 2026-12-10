@@ -5,17 +5,15 @@
 ![Supabase](https://img.shields.io/badge/Supabase-Postgres%20·%20Auth%20·%20RLS%20·%20Realtime-3ECF8E?logo=supabase&logoColor=white)
 ![Vercel](https://img.shields.io/badge/Deployed%20on-Vercel-000?logo=vercel)
 
-**🔗 Live demo:** {{PREVIEW_URL}} · **📦 Repo:** https://github.com/AnThony69x/human-exe
+**🔗 Live demo:** https://human-exe-rho.vercel.app · **📦 Repo:** https://github.com/AnThony69x/human-exe
 
 > Construido en **90 minutos** en el **Supabase Builder Day × Codex Community: Manta** (10 dic 2026), en modo individual.
-
-> 🚧 **Estado:** en construcción. Esta versión describe el alcance del MVP; las funcionalidades se marcan como "en construcción" hasta que estén desplegadas y probadas.
 
 ---
 
 ## 💡 La idea
 
-> "Understand human decisions" — experimento social en vivo. Me quedan N minutos. _(cita literal del brief: [`docs/challenge/BRIEF.md`](docs/challenge/BRIEF.md))_
+> "Understand human decisions" — experimento social en vivo. _(brief literal: [`docs/challenge/BRIEF.md`](docs/challenge/BRIEF.md))_
 
 ## 😩 El problema
 
@@ -23,34 +21,45 @@ No sabemos cuánto cambia la gente de opinión cuando recibe información nueva.
 
 ## ✨ La solución
 
-HUMAN.exe convierte la sala en un experimento. El host proyecta la pregunta, el público vota desde su móvil escaneando un QR de forma anónima, y los resultados se actualizan en tiempo real. Después llega **THE REVEAL** con información nueva, el público vota de nuevo y la app muestra el porcentaje de personas que cambió de opinión.
+HUMAN.exe convierte la sala en un experimento. El host crea una sala con código y QR, el público se une desde su móvil de forma anónima y vota la **ronda 1** mientras las barras se mueven en vivo en la pantalla del host. Después llega **THE REVEAL**, a pantalla completa, con información real de un experimento científico (Cohn et al., _Science_, 2019). El público vota de nuevo en la **ronda 2** y la app muestra el **% que cambió de opinión**.
 
 ## 🎬 Pruébalo en 30 segundos
 
-1. 🚧 Abre la demo en el móvil (`/r/[code]`) o escribe el código de sala en la portada.
-2. 🚧 Vota en la ronda 1 y mira cómo las barras se mueven en la pantalla del host (`/host/[code]`).
-3. 🚧 Momento wow: pantalla completa **THE REVEAL**, segunda votación y la cifra final: _"37% cambió de opinión"_.
+1. Abre https://human-exe-rho.vercel.app y pulsa **Crear sala**: aparecen el código de 5 letras y el QR.
+2. Escanea el QR desde el móvil (o abre `/r/[código]`), entra de forma anónima y vota la ronda 1. Mira cómo las barras cambian en la pantalla del host (`/host/[código]`).
+3. Momento wow: el host avanza a **THE REVEAL** (pantalla completa), vota la ronda 2 y ve la cifra final.
 
 ## ✅ Features
 
-| Feature                                                                 | Estado             |
-| ----------------------------------------------------------------------- | ------------------ |
-| Host crea sala con código de 5 letras y QR (`/` → `/host/[code]`)       | 🚧 En construcción |
-| Participante se une de forma anónima desde `/r/[code]`                  | 🚧 En construcción |
-| Contador de participantes en vivo para el host                          | 🚧 En construcción |
-| Ronda 1: votación y barras en vivo en el host                           | 🚧 En construcción |
-| THE REVEAL a pantalla completa + ronda 2                                | 🚧 En construcción |
-| Resultado final "% cambió de opinión" (solo quien votó en ambas rondas) | 🚧 En construcción |
-| Unirse escribiendo el código en `/` y animaciones                       | ⏭️ Siguiente (P1)  |
+| Feature                                                                           | Estado        |
+| --------------------------------------------------------------------------------- | ------------- |
+| Host crea sala con código de 5 letras y QR (`/` → `/host/[code]`)                 | ✅ Desplegado |
+| Participante se une de forma anónima desde el móvil (`/r/[code]`)                 | ✅ Desplegado |
+| Contador de participantes en vivo para el host                                    | ✅ Desplegado |
+| Ronda 1: votación y barras en vivo en el host                                     | ✅ Desplegado |
+| THE REVEAL a pantalla completa (experimento real: billetera perdida)              | ✅ Desplegado |
+| Ronda 2 y resultado final "% cambió de opinión" (solo quien votó en ambas rondas) | ✅ Desplegado |
+| Unirse escribiendo el código en la portada (campo "Unirme")                       | ✅ Desplegado |
+| Varios experimentos editables por el host                                         | ⏭️ Siguiente  |
+| Exportar resultados                                                               | ⏭️ Siguiente  |
 
-## ⚡ Cómo usa Supabase
+## ⚡ How Supabase powers it
 
-| Feature de Supabase               | Para qué                                                                                                                        | Dónde                              |
-| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------- |
-| **Auth** (anónima)                | Identificar a cada participante sin registro (`signInAnonymously`)                                                              | 🚧 `src/lib/supabase/`             |
-| **Postgres**                      | Salas, participantes, votos y experimentos                                                                                      | 🚧 `supabase/migrations/`          |
-| **Row Level Security**            | Validación en servidor: solo el host cambia el estado de la sala; cada usuario vota solo por sí mismo y solo en la ronda activa | 🚧 políticas en las migraciones    |
-| **Realtime** (`postgres_changes`) | Barras y contadores en vivo; fallback con sondeo cada 2 s                                                                       | 🚧 vista host y vista participante |
+| Feature de Supabase               | Para qué                                                                                                                                             | Dónde                                         |
+| --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
+| **Auth** (anónima)                | Identifica a cada participante sin registro (`signInAnonymously`)                                                                                    | `src/lib/supabase/client.ts`                  |
+| **Postgres**                      | Experimentos, salas, participantes y votos (`experiments`, `rooms`, `participants`, `responses`)                                                     | `supabase/migrations/20261210120000_init.sql` |
+| **Row Level Security**            | Validación en servidor: solo el host cambia el estado de la sala; cada usuario vota solo por sí mismo, una vez por ronda y solo con la ronda abierta | políticas y funciones en la migración         |
+| **Realtime** (`postgres_changes`) | Barras, contadores y cambios de fase en vivo, con sondeo de respaldo cada 2,5 s                                                                      | `src/hooks/useRoomLive.ts`                    |
+
+Reglas de base de datos clave (todas en la migración):
+
+- **Un voto por ronda y por usuario**: `unique (room_id, user_id, round)`.
+- **Voto solo con la ronda abierta y como participante propio**: `private.can_vote(...)` comprueba que la sala está en `round1` o `round2`, que el usuario es participante y que la opción existe.
+- **Solo el host avanza la sala**: la política de `UPDATE` sobre `rooms` exige `host_id = auth.uid()`, y solo se concede el permiso sobre la columna `status`.
+- **Funciones auxiliares en el esquema `private`** (`is_room_host`, `is_room_member`, `can_vote`), no expuesto por la API, con `security definer` y `search_path` vacío para evitar recursión de RLS.
+- **Sin borrado ni edición de votos**: no hay políticas de `DELETE` ni de `UPDATE` sobre `responses`.
+- Identidad siempre desde la sesión en servidor (`auth.uid()`), nunca desde el cuerpo de la petición.
 
 ## 🏗️ Arquitectura
 
@@ -64,11 +73,7 @@ flowchart LR
   R -.-> N
 ```
 
-🚧 Diagrama de diseño. Se ajustará a lo que quede desplegado.
-
-## 🗄️ Modelo de datos (previsto)
-
-Contrato definido en el brief; las tablas aún no están migradas.
+## 🗄️ Modelo de datos
 
 ```mermaid
 erDiagram
@@ -77,11 +82,11 @@ erDiagram
   rooms ||--o{ responses : "recibe"
 ```
 
-**Seguridad (previsto):** RLS en todas las tablas expuestas. Sin borrado ni edición de votos. Insertar un voto exige ser participante de la sala y que la sala esté en la ronda correspondiente. 🚧 Pendiente de verificar en las migraciones.
+**Seguridad:** RLS activada en todas las tablas expuestas, con políticas explícitas. El seed incluye el experimento de la billetera perdida con sus textos del REVEAL.
 
 ## 🧰 Stack
 
-Next.js 16 (App Router) · TypeScript · Tailwind CSS 4 · Supabase (`@supabase/ssr`, `supabase-js`) · qrcode.react 🚧 (QR, aún no instalado) · Vercel · pnpm
+Next.js 16 (App Router) · TypeScript · Tailwind CSS 4 · Supabase (`@supabase/ssr`, `supabase-js`, Auth anónima, Postgres, Realtime) · `qrcode.react` (QR del host) · Vercel · pnpm
 
 ## 🚀 Ejecutarlo en local
 
@@ -91,47 +96,72 @@ Next.js 16 (App Router) · TypeScript · Tailwind CSS 4 · Supabase (`@supabase/
 git clone https://github.com/AnThony69x/human-exe
 cd human-exe
 pnpm install
-pnpm dev   # http://localhost:3000
+cp .env.example .env.local   # rellena las 2 variables con los datos de tu proyecto Supabase
+pnpm dev                     # http://localhost:3000
 ```
 
-🚧 Variables de entorno y esquema de base de datos: pendientes. Cuando existan `.env.example` y `supabase/migrations/`, se documentarán aquí.
+### Variables de entorno
+
+| Variable                               | Obligatoria | Descripción                             |
+| -------------------------------------- | ----------- | --------------------------------------- |
+| `NEXT_PUBLIC_SUPABASE_URL`             | ✅          | URL del proyecto Supabase               |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | ✅          | Clave publicable (pública) del proyecto |
+
+Solo se usan variables públicas: no hace falta ninguna clave secreta.
+
+### Esquema de base de datos
+
+Aplica `supabase/migrations/20261210120000_init.sql` en tu proyecto, con una de estas opciones:
+
+- Supabase Dashboard → SQL Editor → ejecuta el archivo, o
+- `npx supabase link --project-ref <tu-ref> && npx supabase db push`
+
+La migración crea las tablas, las funciones de RLS, la publicación de Realtime y el experimento inicial.
 
 ## 📁 Estructura del proyecto
 
 ```
-src/app/            rutas (App Router)
-public/             assets estáticos
-docs/challenge/     brief del reto (BRIEF.md)
+src/app/            rutas: / (portada), /host/[code], /r/[code]
+src/components/     RoundBars, RevealScreen, HostRoom, ParticipantRoom + ui/
+src/hooks/          useRoomLive (estado en vivo y sondeo de respaldo)
+src/lib/supabase/   clientes de Supabase (navegador y servidor)
+supabase/migrations esquema, RLS y seed
+docs/challenge/     brief (BRIEF.md) y diseño (DESIGN.md)
+docs/screenshots/   capturas para este README
 ```
-
-🚧 Carpetas previstas, aún no creadas: `src/components/`, `src/lib/supabase/`, `supabase/`.
 
 ## ⏱️ Construido en 90 minutos
 
-| Minuto | Hito                                                                                      |
-| ------ | ----------------------------------------------------------------------------------------- |
-| 0–10   | Idea → brief y alcance del MVP                                                            |
-| {{…}}  | {{arquitectura y esquema + RLS, diseño, primer deploy, flujo principal, QA, publicación}} |
+| Minuto | Hito                                                                         |
+| ------ | ---------------------------------------------------------------------------- |
+| 0      | Scaffold Next.js + repo público                                              |
+| 2      | Esquema Supabase + RLS + Realtime, y diseño (design system)                  |
+| 4      | Flujo completo (host + participante + Realtime) y primer deploy a producción |
+| 9      | Test E2E OK                                                                  |
 
-Documentos del proceso: [brief](docs/challenge/BRIEF.md) · {{architecture}} · {{design}}
+Documentos del proceso: [brief](docs/challenge/BRIEF.md) · [diseño](docs/challenge/DESIGN.md)
 
 ## 🔭 Siguientes pasos
 
-- {{Siguiente paso realista 1}}
-- {{Siguiente paso realista 2}}
+- Varios experimentos editables por el host (hoy hay un experimento en el seed).
+- Exportar resultados de la sala (CSV / imagen).
 
 ## 📸 Capturas
 
-🚧 Pendientes: se generarán cuando exista la URL de preview.
+Portada (escritorio y móvil):
+
+| Escritorio                                             | Móvil                                            |
+| ------------------------------------------------------ | ------------------------------------------------ |
+| ![Portada en escritorio](docs/screenshots/desktop.png) | ![Portada en móvil](docs/screenshots/mobile.png) |
 
 ---
 
 <details>
 <summary>🇪🇸 Resumen en español</summary>
 
-**HUMAN.exe** — experimento social en vivo para medir cuánto cambia la gente de opinión. El host proyecta una pregunta, el público vota anónimamente desde el móvil con un QR, los resultados se ven en tiempo real y, tras THE REVEAL, la app calcula el porcentaje que cambió de opinión. Construido en 90 minutos en el Supabase Builder Day de Manta con Next.js, Supabase (Auth anónima, Postgres con RLS y Realtime) y Vercel. Estado: en construcción.
+**HUMAN.exe** — experimento social en vivo para medir cuánto cambia la gente de opinión. El host crea una sala con QR, el público vota de forma anónima desde el móvil, las barras se ven en tiempo real y, tras THE REVEAL (un experimento real sobre billeteras perdidas), la app calcula el porcentaje que cambió de opinión. Construido en 90 minutos en el Supabase Builder Day de Manta con Next.js, Supabase (Auth anónima, Postgres con RLS y Realtime) y Vercel.
 
-**Demo:** {{PREVIEW_URL}}
+**Demo:** https://human-exe-rho.vercel.app
 </details>
 
 ## 👤 Autor
