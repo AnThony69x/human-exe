@@ -1,14 +1,18 @@
 "use client";
 import { Sparkles } from "lucide-react";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useParams } from "next/navigation";
 import { QRCodeSVG } from "qrcode.react";
-import { Badge, Button, Card } from "@/components/ui";
+import { Badge, Button } from "@/components/ui";
 import { RoundBars } from "@/components/RoundBars";
 import { CountBigStat } from "@/components/CountBigStat";
 import { ChangeFlows } from "@/components/ChangeFlows";
 import { RevealScreen } from "@/components/RevealScreen";
+import { RoundTimer } from "@/components/RoundTimer";
+import { LobbyBubbles } from "@/components/LobbyBubbles";
+import { phaseStartedAt, useCountdown } from "@/hooks/useCountdown";
+import { ROUND_SECONDS } from "@/lib/constants";
 import { avgGuess, changeStats, useRoomLive } from "@/hooks/useRoomLive";
 import { createClient } from "@/lib/supabase/client";
 
@@ -23,6 +27,17 @@ export function HostRoom() {
   const { room, experiment, userId, participants, responses, predictions, loading, error, reload } = useRoomLive(code);
   const [busy, setBusy] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
+  const [auto, setAuto] = useState(false);
+  const start = phaseStartedAt(room);
+  const remaining = useCountdown(start, ROUND_SECONDS);
+  const timed = room?.status === "round1" || room?.status === "round2";
+  const autoFired = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (!auto || !timed || remaining !== 0 || !start || autoFired.current === start) return;
+    autoFired.current = start;
+    document.querySelector<HTMLButtonElement>("[data-advance]:not(:disabled)")?.click();
+  }, [auto, timed, remaining, start]);
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
@@ -104,8 +119,15 @@ export function HostRoom() {
           ) : (
             <>
               <h1 className="text-2xl font-semibold text-balance md:text-4xl">{experiment.question}</h1>
+              {timed && remaining !== null && <RoundTimer remaining={remaining} total={ROUND_SECONDS} />}
+              {timed && (
+                <label className="flex w-fit cursor-pointer items-center gap-2 text-muted">
+                  <input type="checkbox" checked={auto} onChange={(e) => setAuto(e.target.checked)} className="size-5 accent-cyan" />
+                  Auto-avanzar al acabar el tiempo
+                </label>
+              )}
               {room.status === "waiting" ? (
-                <Card><p className="text-xl text-muted">Esperando a que se una el público…</p></Card>
+                <LobbyBubbles count={participants} />
               ) : room.status === "round2" ? (
                 <>
                   <RoundBars options={experiment.options} responses={responses} round={2} color="violet" />

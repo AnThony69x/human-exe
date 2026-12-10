@@ -151,6 +151,7 @@ export type Database = {
           experiment_id: string;
           host_id: string;
           id: string;
+          phase_started_at: string;
           status: string;
         };
         Insert: {
@@ -159,6 +160,7 @@ export type Database = {
           experiment_id: string;
           host_id?: string;
           id?: string;
+          phase_started_at?: string;
           status?: string;
         };
         Update: {
@@ -167,6 +169,7 @@ export type Database = {
           experiment_id?: string;
           host_id?: string;
           id?: string;
+          phase_started_at?: string;
           status?: string;
         };
         Relationships: [

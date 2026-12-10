@@ -8,6 +8,9 @@ import { PredictionCard } from "@/components/PredictionCard";
 import { CountBigStat } from "@/components/CountBigStat";
 import { ChangeFlows } from "@/components/ChangeFlows";
 import { RevealScreen } from "@/components/RevealScreen";
+import { WaitingGame } from "@/components/WaitingGame";
+import { phaseStartedAt, useCountdown } from "@/hooks/useCountdown";
+import { ROUND_SECONDS } from "@/lib/constants";
 import { avgGuess, changeStats, useRoomLive } from "@/hooks/useRoomLive";
 import { createClient } from "@/lib/supabase/client";
 
@@ -25,6 +28,7 @@ export function ParticipantRoom() {
   const [voteError, setVoteError] = useState<string | null>(null);
   const [sending, setSending] = useState<number | null>(null);
   const joined = useRef(false);
+  const remaining = useCountdown(phaseStartedAt(room), ROUND_SECONDS);
 
   const roomId = room?.id;
   useEffect(() => {
@@ -95,12 +99,24 @@ export function ParticipantRoom() {
         <Badge tone="live">Conectado</Badge>
         <p className="text-2xl font-semibold"><Hourglass className="inline size-[1em] align-[-0.125em]" aria-hidden /> Esperando al host…</p>
         <p className="text-muted">Ya estás dentro. En cuanto empiece, verás la pregunta aquí.</p>
+        <WaitingGame />
       </div>,
     );
 
   const done = mine(round);
+  const timeUp = remaining === 0;
   return shell(
     <>
+      {remaining !== null && !done && (
+        <div className="-mx-5 -mt-5 sticky top-0 z-10">
+          <div className="h-1.5 bg-surface-2" role="progressbar" aria-label="Tiempo restante" aria-valuemin={0} aria-valuemax={ROUND_SECONDS} aria-valuenow={remaining}>
+            <div className={`h-full transition-[width] duration-300 ease-linear ${remaining <= 5 ? "bg-coral" : "bg-cyan"}`} style={{ width: `${(remaining / ROUND_SECONDS) * 100}%` }} />
+          </div>
+          <p className={`pt-1 text-center font-mono text-sm ${remaining <= 5 ? "text-primary" : "text-muted"}`} role="status">
+            {timeUp ? "Se acabó el tiempo" : `${remaining} s`}
+          </p>
+        </div>
+      )}
       <Badge tone={round === 1 ? "cyan" : "violet"} className="self-start">RONDA {round}</Badge>
       <h1 className="text-2xl leading-snug font-semibold text-balance">{experiment.question}</h1>
       {done ? (
@@ -111,7 +127,7 @@ export function ParticipantRoom() {
       ) : (
         <div className="flex flex-col gap-3">
           {experiment.options.map((o, i) => (
-            <Button key={i} variant="option" size="lg" disabled={sending !== null} onClick={() => void vote(i)} className="py-3"><OptionIcon i={i} /> {o}</Button>
+            <Button key={i} variant="option" size="lg" disabled={sending !== null || timeUp} onClick={() => void vote(i)} className="py-3"><OptionIcon i={i} /> {o}</Button>
           ))}
         </div>
       )}
@@ -119,6 +135,7 @@ export function ParticipantRoom() {
         <PredictionCard roomId={room.id} question={experiment.predict_question} sent={myGuess} onSent={reload} />
       )}
       {done && round === 2 && <p className="text-center text-muted">Listo, ¡gracias por jugar! Mira la pantalla grande <PartyPopper className="inline size-[1em] align-[-0.125em]" aria-hidden /></p>}
+      {done && <WaitingGame />}
       {voteError && <p role="alert" className="text-danger">{voteError}</p>}
     </>,
   );

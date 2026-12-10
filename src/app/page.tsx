@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { FlaskConical, Loader2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { Button, Logo } from "@/components/ui";
 import { createClient, ensureAnonSession } from "@/lib/supabase/client";
@@ -40,7 +41,8 @@ export default function Home() {
       <Logo size="xl" />
       <h1 className="max-w-3xl text-2xl font-semibold text-balance md:text-5xl">¿Cambiarías de opinión si supieras más?</h1>
       <div className="flex flex-col items-center gap-3">
-        <Button size="xl" onClick={create} disabled={busy}>{busy ? "Creando…" : "Crear sala"}</Button>
+        <Button size="xl" onClick={create} disabled={busy}>{busy ? <><Loader2 className="size-[1em] animate-spin" aria-hidden /> Preparando el experimento…</> : "Crear sala"}</Button>
+        {busy && <p role="status" className="flex items-center gap-2 text-muted"><FlaskConical className="size-5 animate-float text-mint" aria-hidden /> Mezclando probetas y conectando la sala</p>}
         {error && <p role="alert" className="text-danger">{error}</p>}
       </div>
       <form
