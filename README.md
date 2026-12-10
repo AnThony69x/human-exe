@@ -163,7 +163,7 @@ Documentos del proceso: [brief](docs/challenge/BRIEF.md) · [diseño](docs/chall
 
 ## 📸 Capturas
 
-Portada (escritorio y móvil). 🚧 Estas capturas son anteriores al rediseño; se actualizarán con la versión final.
+Portada (escritorio y móvil). Versión con el rediseño "aurora cálida".
 
 | Escritorio                                             | Móvil                                            |
 | ------------------------------------------------------ | ------------------------------------------------ |
