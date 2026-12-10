@@ -1,0 +1,167 @@
+export type Json =
+  | string
+  | number
+  | boolean
+  | null
+  | { [key: string]: Json | undefined }
+  | Json[];
+
+export type Database = {
+  __InternalSupabase: {
+    PostgrestVersion: "17.1";
+  };
+  public: {
+    Tables: {
+      experiments: {
+        Row: {
+          created_at: string;
+          id: string;
+          options: string[];
+          question: string;
+          reveal_body: string;
+          reveal_title: string;
+          slug: string;
+        };
+        Insert: {
+          created_at?: string;
+          id?: string;
+          options: string[];
+          question: string;
+          reveal_body: string;
+          reveal_title: string;
+          slug: string;
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          options?: string[];
+          question?: string;
+          reveal_body?: string;
+          reveal_title?: string;
+          slug?: string;
+        };
+        Relationships: [];
+      };
+      participants: {
+        Row: {
+          created_at: string;
+          id: string;
+          room_id: string;
+          user_id: string;
+        };
+        Insert: {
+          created_at?: string;
+          id?: string;
+          room_id: string;
+          user_id?: string;
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          room_id?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "participants_room_id_fkey";
+            columns: ["room_id"];
+            isOneToOne: false;
+            referencedRelation: "rooms";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      responses: {
+        Row: {
+          created_at: string;
+          id: string;
+          option: number;
+          room_id: string;
+          round: number;
+          user_id: string;
+        };
+        Insert: {
+          created_at?: string;
+          id?: string;
+          option: number;
+          room_id: string;
+          round: number;
+          user_id?: string;
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          option?: number;
+          room_id?: string;
+          round?: number;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "responses_room_id_fkey";
+            columns: ["room_id"];
+            isOneToOne: false;
+            referencedRelation: "rooms";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      rooms: {
+        Row: {
+          code: string;
+          created_at: string;
+          experiment_id: string;
+          host_id: string;
+          id: string;
+          status: string;
+        };
+        Insert: {
+          code: string;
+          created_at?: string;
+          experiment_id: string;
+          host_id?: string;
+          id?: string;
+          status?: string;
+        };
+        Update: {
+          code?: string;
+          created_at?: string;
+          experiment_id?: string;
+          host_id?: string;
+          id?: string;
+          status?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "rooms_experiment_id_fkey";
+            columns: ["experiment_id"];
+            isOneToOne: false;
+            referencedRelation: "experiments";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+    };
+    Views: {
+      [_ in never]: never;
+    };
+    Functions: {
+      [_ in never]: never;
+    };
+    Enums: {
+      [_ in never]: never;
+    };
+    CompositeTypes: {
+      [_ in never]: never;
+    };
+  };
+};
+
+type DefaultSchema = Database["public"];
+
+export type Tables<T extends keyof DefaultSchema["Tables"]> =
+  DefaultSchema["Tables"][T]["Row"];
+export type TablesInsert<T extends keyof DefaultSchema["Tables"]> =
+  DefaultSchema["Tables"][T]["Insert"];
+export type TablesUpdate<T extends keyof DefaultSchema["Tables"]> =
+  DefaultSchema["Tables"][T]["Update"];
