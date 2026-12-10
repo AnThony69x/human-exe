@@ -4,3 +4,4 @@ export * from "./Logo";
 export * from "./ResultBar";
 export * from "./BigStat";
 export * from "./Badge";
+export * from "./Slider";

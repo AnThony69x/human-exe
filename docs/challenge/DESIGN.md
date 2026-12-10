@@ -1,11 +1,12 @@
 # DESIGN — HUMAN.exe
 
-**Dirección:** "laboratorio / terminal de experimento". Oscuro, rejilla técnica, glow eléctrico. Lo memorable: el REVEAL a pantalla completa y la cifra gigante. El resto, sobrio.
+**Dirección:** "aurora cálida". Noche violeta con aurora coral/violeta/menta, radios grandes, sombras suaves, tarjetas amables. Lo memorable: el REVEAL y la cifra gigante. Logo juguetón: `human` + pastilla coral `.exe`.
 
 ## Tokens (`globals.css`, `@theme`)
-bg `#08090D` · surface `#11131B` · surface-2 `#181B26` · line `#232736` · fg `#EEF1F8` · muted `#9AA3B8` (AA sobre bg) · primary `#2563EB` (acción) · cyan `#22D3EE` (en vivo/resultado/foco) · violet `#8B5CF6` (reveal/ronda 2). Radios: card 20px, control 12px, xl 16px. Solo dark.
-Tipografía: **Inter** (UI, títulos) + **JetBrains Mono** (código de sala, cifras, etiquetas). Cifras con `tabular-nums`.
-Movimiento: `animate-reveal` (entrada del reveal), `animate-glitch` (logo, ráfaga breve cada 5 s), barras con transición de ancho, `pulse-ring` (indicador en vivo). `prefers-reduced-motion` los anula.
+bg `#15102E` · surface `#211A40` · surface-2 `#2C2354` · line `#43387A` · fg `#FFF6EC` · muted `#CBC3E6` (AA) · primary/coral `#FF7A66` (acción, texto oscuro encima) · amber `#FFC861` (resultado/selección/slider) · mint `#6FE8BD` (opción elegida) · cyan `#5FDCEE` (en vivo/foco) · violet `#B9A0FF` · danger `#FF9494`. Radios: card 28px, control 16px, xl 24px. Sombras `--shadow-soft/lift`. Solo dark.
+Tipografía: **Inter** (800 en titulares/cifras) + JetBrains Mono (solo código de sala). `tabular-nums` en cifras.
+Movimiento: `animate-reveal`, `animate-glitch` (ahora meneo amable del logo), `animate-pop`, `animate-float`, `animate-count`, hover lift + press scale en botones, `pulse-ring`. `prefers-reduced-motion` los anula.
+`Slider` (0-100): valor grande, pista coral->amber, pulgar 44px.
 
 ## Pantallas
 - **Landing `/`**: centrado. Logo grande, frase "¿Cambiarías de opinión si supieras más?", `Button xl` "Crear sala", debajo input de código + ghost "Unirme".

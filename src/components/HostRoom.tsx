@@ -1,12 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useParams } from "next/navigation";
 import { QRCodeSVG } from "qrcode.react";
-import { Badge, BigStat, Button, Card } from "@/components/ui";
+import { Badge, Button, Card } from "@/components/ui";
 import { RoundBars } from "@/components/RoundBars";
+import { CountBigStat } from "@/components/CountBigStat";
+import { ChangeFlows } from "@/components/ChangeFlows";
 import { RevealScreen } from "@/components/RevealScreen";
-import { changeStats, useRoomLive } from "@/hooks/useRoomLive";
+import { avgGuess, changeStats, useRoomLive } from "@/hooks/useRoomLive";
 import { createClient } from "@/lib/supabase/client";
 
 const FLOW = ["waiting", "round1", "reveal", "round2", "results"] as const;
@@ -17,9 +19,24 @@ const NEXT_LABEL: Record<string, string> = {
 export function HostRoom() {
   const raw = useParams<{ code: string }>().code;
   const code = raw.toUpperCase();
-  const { room, experiment, userId, participants, responses, loading, error, reload } = useRoomLive(code);
+  const { room, experiment, userId, participants, responses, predictions, loading, error, reload } = useRoomLive(code);
   const [busy, setBusy] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
+
+  const advanceRef = useRef<() => void>(() => {});
+  useEffect(() => {
+    function onKey(e: KeyboardEvent) {
+      const t = e.target as HTMLElement | null;
+      if (t?.closest("input, textarea, select, button, a, [contenteditable]") || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.key === " " || e.key === "ArrowRight") { e.preventDefault(); advanceRef.current(); }
+      else if (e.key.toLowerCase() === "f") {
+        if (document.fullscreenElement) void document.exitFullscreen();
+        else void document.documentElement.requestFullscreen();
+      }
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
 
   if (loading) return <div className="m-8 h-96 animate-pulse rounded-(--radius-card) bg-surface-2" aria-busy="true" aria-label="Cargando" />;
   if (error || !room || !experiment)
@@ -49,6 +66,7 @@ export function HostRoom() {
     setBusy(false);
   }
 
+  advanceRef.current = () => { if (!busy) void advance(); };
   const joinUrl = `${location.origin}/r/${code}`;
   const stats = changeStats(responses);
   const action = nextStatus && (
@@ -74,10 +92,11 @@ export function HostRoom() {
           <Badge tone="live" aria-live="polite">{participants} {participants === 1 ? "conectado" : "conectados"}</Badge>
           {room.status === "results" ? (
             <>
-              <BigStat value={`${stats.percent}%`} text="cambió de opinión" />
+              <CountBigStat percent={stats.percent} text="cambió de opinión" />
               <p className="text-center font-mono text-xl text-muted">
                 {stats.changed} de {stats.both} personas
               </p>
+              <ChangeFlows options={experiment.options} responses={responses} />
               <div className="grid gap-8 md:grid-cols-2">
                 <div><h2 className="mb-3 font-mono text-primary">RONDA 1</h2><RoundBars options={experiment.options} responses={responses} round={1} /></div>
                 <div><h2 className="mb-3 font-mono text-violet">RONDA 2</h2><RoundBars options={experiment.options} responses={responses} round={2} color="violet" /></div>
@@ -96,16 +115,24 @@ export function HostRoom() {
                   </details>
                 </>
               ) : (
-                <RoundBars options={experiment.options} responses={responses} round={1} color="cyan" />
+                <>
+                  <RoundBars options={experiment.options} responses={responses} round={1} color="cyan" />
+                  {room.status === "round1" && experiment.predict_question && (
+                    <Badge tone="live" aria-live="polite">🔮 {predictions.length} {predictions.length === 1 ? "predicción" : "predicciones"}</Badge>
+                  )}
+                </>
               )}
             </>
           )}
         </div>
-        <div className="flex justify-end">{action}</div>
+        <div className="flex items-center justify-between gap-4">
+          <p className="hidden text-sm text-muted md:block">Espacio para avanzar · F pantalla completa</p>
+          {action}
+        </div>
       </section>
 
       {room.status === "reveal" && (
-        <RevealScreen experiment={experiment}>
+        <RevealScreen experiment={experiment} avg={avgGuess(predictions)}>
           <div className="flex flex-col items-center gap-2">
             <Button size="lg" onClick={advance} disabled={busy}>Votar de nuevo</Button>
             {actionError && <p role="alert" className="text-danger">{actionError}</p>}

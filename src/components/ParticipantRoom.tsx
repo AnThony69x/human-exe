@@ -2,15 +2,20 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useParams } from "next/navigation";
-import { Badge, BigStat, Button, Card, Logo } from "@/components/ui";
+import { Badge, Button, Card, Logo } from "@/components/ui";
+import { PredictionCard } from "@/components/PredictionCard";
+import { CountBigStat } from "@/components/CountBigStat";
+import { ChangeFlows } from "@/components/ChangeFlows";
 import { RevealScreen } from "@/components/RevealScreen";
-import { changeStats, useRoomLive } from "@/hooks/useRoomLive";
+import { avgGuess, changeStats, useRoomLive } from "@/hooks/useRoomLive";
 import { createClient } from "@/lib/supabase/client";
+
+const EMOJI = ["🟠", "🟣", "🟢", "🔵", "🟡", "⚪"];
 
 export function ParticipantRoom() {
   const raw = useParams<{ code: string }>().code;
   const code = raw.toUpperCase();
-  const { room, experiment, userId, responses, loading, error, reload } = useRoomLive(code);
+  const { room, experiment, userId, responses, predictions, loading, error, reload } = useRoomLive(code);
   const [voteError, setVoteError] = useState<string | null>(null);
   const [sending, setSending] = useState<number | null>(null);
   const joined = useRef(false);
@@ -53,7 +58,13 @@ export function ParticipantRoom() {
     setSending(null);
   }
 
-  if (room.status === "reveal") return <RevealScreen experiment={experiment}><p className="font-mono text-violet">Espera a que el host abra la siguiente ronda…</p></RevealScreen>;
+  const myGuess = predictions.find((p) => p.user_id === userId)?.guess ?? null;
+  if (room.status === "reveal")
+    return (
+      <RevealScreen experiment={experiment} avg={avgGuess(predictions)} mine={myGuess}>
+        <p className="font-mono text-violet">Espera a que el host abra la siguiente ronda…</p>
+      </RevealScreen>
+    );
 
   if (room.status === "results") {
     const g = changeStats(responses);
@@ -62,11 +73,12 @@ export function ParticipantRoom() {
       <>
         {a && b ? (
           <Card glow={a.option !== b.option ? "violet" : "cyan"}>
-            <p className="text-2xl font-semibold">{a.option !== b.option ? "Cambiaste de opinión" : "Mantuviste tu decisión"}</p>
+            <p className="text-2xl font-semibold">{a.option !== b.option ? "Cambiaste de opinión 🔄" : "Mantuviste tu decisión 💪"}</p>
           </Card>
         ) : <Card><p className="text-muted">No votaste en ambas rondas.</p></Card>}
-        <BigStat value={`${g.percent}%`} text="cambió de opinión" />
+        <CountBigStat percent={g.percent} text="cambió de opinión" />
         <p className="text-center font-mono text-muted">{g.changed} de {g.both} personas</p>
+        <ChangeFlows options={experiment.options} responses={responses} />
       </>,
     );
   }
@@ -75,7 +87,8 @@ export function ParticipantRoom() {
     return shell(
       <div className="flex flex-1 flex-col items-center justify-center gap-4 text-center">
         <Badge tone="live">Conectado</Badge>
-        <p className="text-2xl font-semibold">Esperando al host…</p>
+        <p className="text-2xl font-semibold">Esperando al host… ☕</p>
+        <p className="text-muted">Ya estás dentro. En cuanto empiece, verás la pregunta aquí.</p>
       </div>,
     );
 
@@ -85,17 +98,21 @@ export function ParticipantRoom() {
       <Badge tone={round === 1 ? "cyan" : "violet"} className="self-start">RONDA {round}</Badge>
       <h1 className="text-2xl leading-snug font-semibold text-balance">{experiment.question}</h1>
       {done ? (
-        <Card glow="cyan" role="status">
-          <p className="text-xl font-semibold">Voto registrado ✓</p>
-          <p className="mt-1 text-muted">{experiment.options[done.option]}</p>
+        <Card glow="cyan" role="status" className="animate-pop">
+          <p className="text-xl font-semibold">¡Voto registrado! ✓</p>
+          <p className="mt-1 text-muted">{EMOJI[done.option]} {experiment.options[done.option]}</p>
         </Card>
       ) : (
         <div className="flex flex-col gap-3">
           {experiment.options.map((o, i) => (
-            <Button key={i} variant="option" size="lg" disabled={sending !== null} onClick={() => void vote(i)} className="py-3">{o}</Button>
+            <Button key={i} variant="option" size="lg" disabled={sending !== null} onClick={() => void vote(i)} className="py-3"><span aria-hidden>{EMOJI[i]}</span> {o}</Button>
           ))}
         </div>
       )}
+      {done && round === 1 && experiment.predict_question && (
+        <PredictionCard roomId={room.id} question={experiment.predict_question} sent={myGuess} onSent={reload} />
+      )}
+      {done && round === 2 && <p className="text-center text-muted">Listo, ¡gracias por jugar! Mira la pantalla grande 🎉</p>}
       {voteError && <p role="alert" className="text-danger">{voteError}</p>}
     </>,
   );
