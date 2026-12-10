@@ -82,16 +82,21 @@ export function PlayFlow() {
     body = (
       <>
         <Mascot mood="happy" size="lg" />
-        <Card glow={changed ? "violet" : "cyan"} role="status" className="animate-pop w-full space-y-4 text-center">
-          <p className="text-sm font-semibold tracking-wide text-muted uppercase">Tu resultado</p>
-          <h1 className="text-3xl font-extrabold md:text-4xl">{changed ? "Cambiaste de opinión" : "Mantuviste tu respuesta"}</h1>
-          <div className="flex flex-col items-center gap-2 sm:flex-row sm:justify-center">
-            <span className="rounded-full bg-surface-2 px-4 py-2 text-sm font-semibold text-muted">{experiment.options[mine.first_option]}</span>
-            {changed && <><ArrowRight className="size-5 rotate-90 text-amber sm:rotate-0" aria-label="cambiaste a" /><span className="rounded-full bg-primary px-4 py-2 text-sm font-bold text-on-primary">{experiment.options[mine.second_option]}</span></>}
-          </div>
-          {mine.reason && <blockquote className="border-l-4 border-violet pl-4 text-left text-lg text-fg italic">“{mine.reason}”</blockquote>}
-          <p className="text-muted"><b className="text-2xl font-extrabold text-violet tabular-nums">{pctSame}%</b> de {done.length} {done.length === 1 ? "persona" : "personas"} en el mundo {changed ? "también cambió" : "también mantuvo su respuesta"}.</p>
+        <Card glow="violet" role="status" className="animate-pop w-full space-y-1 text-center">
+          <p className="text-sm font-semibold tracking-wide text-muted uppercase">En el mundo</p>
+          <p className="text-6xl font-extrabold text-violet tabular-nums md:text-7xl">{done.length ? Math.round((done.filter((v) => v.second_option !== v.first_option).length / done.length) * 100) : 0}%</p>
+          <p className="text-lg font-semibold">cambió de opinión</p>
+          <p className="text-sm text-muted">{done.length} {done.length === 1 ? "persona" : "personas"} · tú {changed ? "cambiaste" : "mantuviste"} ({pctSame}% coincide contigo)</p>
         </Card>
+        <section aria-label="Reflexiones" className="w-full space-y-3">
+          <h2 className="text-lg font-bold">Lo que dice la gente</h2>
+          {done.filter((v) => v.reason).slice(0, 8).map((v) => (
+            <Card key={v.user_id} className="space-y-2 p-4 text-left">
+              <p className="text-fg">“{v.reason}”</p>
+              <p className="text-xs font-semibold text-muted">{v.second_option !== v.first_option ? `Cambió: ${experiment.options[v.first_option]} → ${experiment.options[v.second_option!]}` : `Mantuvo: ${experiment.options[v.first_option]}`}</p>
+            </Card>
+          ))}
+        </section>
         <div className="grid w-full gap-3 sm:grid-cols-2">
           <a href="https://supabase.com/builderday/city/manta/p/human-exe" target="_blank" rel="noopener" className="inline-flex min-h-14 items-center justify-center gap-2 rounded-(--radius-control) bg-primary px-6 text-lg font-bold text-on-primary shadow-lg transition hover:bg-primary-hover active:scale-95">
             <Heart className="size-5" aria-hidden /> Vota por HUMAN.exe <ExternalLink className="size-4" aria-hidden />
